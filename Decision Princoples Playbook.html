@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decision Principles Playbook</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0C0C0E;--bg2:#141418;--bg3:#1C1C22;--bg4:#26262E;
+  --text:#E8E6E1;--text2:#A8A5A0;--text3:#6B6966;
+  --teal:#2DD4A8;--teal-dim:#1A7A63;--teal-bg:rgba(45,212,168,0.06);
+  --blue:#5B9CF6;--blue-dim:#2D5FA5;--blue-bg:rgba(91,156,246,0.06);
+  --coral:#F0825A;--coral-dim:#944A2F;--coral-bg:rgba(240,130,90,0.06);
+  --purple:#9B8AFF;--purple-dim:#5C4DB3;--purple-bg:rgba(155,138,255,0.06);
+  --gold:#D4A843;
+  --font-th:'IBM Plex Sans Thai',sans-serif;
+  --font-display:'Instrument Serif',serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(0.22,1,0.36,1);
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  font-family:var(--font-th);background:var(--bg);color:var(--text);
+  line-height:1.7;-webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+/* Grain overlay */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  background-size:128px 128px;opacity:0.4;
+}
+
+/* ===== HERO ===== */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  padding:2rem;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-40%;left:50%;transform:translateX(-50%);
+  width:600px;height:600px;
+  background:radial-gradient(circle,rgba(155,138,255,0.08) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-badge{
+  font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.15em;
+  text-transform:uppercase;color:var(--gold);
+  border:1px solid rgba(212,168,67,0.25);border-radius:100px;
+  padding:0.35rem 1rem;margin-bottom:2rem;
+  animation:fadeUp 0.8s var(--ease) both;
+}
+.hero h1{
+  font-family:var(--font-display);font-size:clamp(2.5rem,6vw,4.5rem);
+  font-weight:400;letter-spacing:-0.02em;line-height:1.15;
+  color:var(--text);margin-bottom:1rem;
+  animation:fadeUp 0.8s var(--ease) 0.1s both;
+}
+.hero h1 em{font-style:italic;color:var(--purple)}
+.hero-sub{
+  font-size:1.05rem;color:var(--text2);max-width:500px;
+  animation:fadeUp 0.8s var(--ease) 0.2s both;
+}
+.hero-master{
+  margin-top:2.5rem;padding:1rem 1.8rem;
+  border:1px solid rgba(212,168,67,0.2);border-radius:12px;
+  background:rgba(212,168,67,0.04);
+  font-size:0.95rem;color:var(--gold);font-weight:500;
+  max-width:480px;
+  animation:fadeUp 0.8s var(--ease) 0.35s both;
+}
+.scroll-hint{
+  position:absolute;bottom:2rem;
+  animation:fadeUp 0.8s var(--ease) 0.5s both, float 3s ease-in-out infinite;
+  color:var(--text3);font-size:0.8rem;letter-spacing:0.1em;
+  text-transform:uppercase;font-family:var(--font-mono);
+}
+.scroll-hint::after{
+  content:'';display:block;width:1px;height:32px;
+  background:linear-gradient(var(--text3),transparent);margin:0.5rem auto 0;
+}
+
+/* ===== PHASE NAV ===== */
+.phase-nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(12,12,14,0.85);backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  padding:0 1rem;
+}
+.phase-nav-inner{
+  max-width:900px;margin:0 auto;display:flex;gap:0;
+  overflow-x:auto;scrollbar-width:none;
+}
+.phase-nav-inner::-webkit-scrollbar{display:none}
+.phase-tab{
+  flex:1;min-width:0;padding:0.85rem 0.5rem;text-align:center;
+  font-size:0.75rem;font-weight:500;color:var(--text3);
+  border-bottom:2px solid transparent;cursor:pointer;
+  transition:all 0.3s var(--ease);white-space:nowrap;
+  font-family:var(--font-mono);letter-spacing:0.03em;
+}
+.phase-tab:hover{color:var(--text2)}
+.phase-tab.active{border-bottom-color:var(--accent);color:var(--accent)}
+
+/* ===== PHASES ===== */
+.phase-section{
+  max-width:900px;margin:0 auto;
+  padding:6rem 1.5rem 4rem;
+}
+.phase-header{margin-bottom:3rem}
+.phase-number{
+  font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.15em;
+  text-transform:uppercase;margin-bottom:0.75rem;
+}
+.phase-title{
+  font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.8rem);
+  font-weight:400;letter-spacing:-0.01em;line-height:1.2;margin-bottom:0.5rem;
+}
+.phase-subtitle{font-size:1rem;color:var(--text2);font-weight:300}
+.phase-when{
+  margin-top:1.5rem;padding:1rem 1.2rem;
+  border-left:2px solid var(--accent);
+  background:var(--accent-bg);border-radius:0 8px 8px 0;
+  font-size:0.9rem;color:var(--text2);line-height:1.8;
+}
+.phase-when strong{color:var(--text);font-weight:500}
+
+/* ===== PRINCIPLE CARDS ===== */
+.principles-grid{
+  display:grid;gap:1rem;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  margin-bottom:2.5rem;
+}
+.principle-card{
+  background:var(--bg2);border:1px solid rgba(255,255,255,0.06);
+  border-radius:14px;padding:1.5rem;cursor:pointer;
+  transition:all 0.35s var(--ease);position:relative;overflow:hidden;
+}
+.principle-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--accent);opacity:0;transition:opacity 0.35s var(--ease);
+}
+.principle-card:hover{
+  border-color:rgba(255,255,255,0.1);transform:translateY(-2px);
+  background:var(--bg3);
+}
+.principle-card:hover::before{opacity:1}
+.principle-card.expanded{
+  background:var(--bg3);border-color:rgba(255,255,255,0.1);
+  grid-column:1/-1;
+}
+.principle-card.expanded::before{opacity:1}
+.card-name{font-size:1.05rem;font-weight:600;margin-bottom:0.35rem}
+.card-tagline{font-size:0.85rem;color:var(--text2);font-weight:300}
+.card-expand-icon{
+  position:absolute;top:1.2rem;right:1.2rem;
+  width:20px;height:20px;color:var(--text3);
+  transition:transform 0.3s var(--ease);
+}
+.principle-card.expanded .card-expand-icon{transform:rotate(45deg)}
+
+/* Detail panel */
+.card-detail{
+  max-height:0;overflow:hidden;
+  transition:max-height 0.5s var(--ease),opacity 0.3s ease,margin-top 0.3s ease;
+  opacity:0;margin-top:0;
+}
+.principle-card.expanded .card-detail{
+  max-height:800px;opacity:1;margin-top:1.2rem;
+}
+.detail-section{margin-bottom:1.2rem}
+.detail-label{
+  font-family:var(--font-mono);font-size:0.65rem;letter-spacing:0.12em;
+  text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;
+  font-weight:500;
+}
+.detail-text{font-size:0.9rem;color:var(--text2);line-height:1.8}
+.detail-text p{margin-bottom:0.6rem}
+
+/* ===== THOUGHT TEMPLATES ===== */
+.templates-section{margin-bottom:2rem}
+.templates-title{
+  font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.12em;
+  text-transform:uppercase;color:var(--text3);margin-bottom:1rem;
+}
+.template-item{
+  display:flex;align-items:flex-start;gap:0.75rem;
+  padding:0.9rem 1.1rem;margin-bottom:0.5rem;
+  background:var(--bg2);border:1px solid rgba(255,255,255,0.04);
+  border-radius:10px;font-size:0.9rem;color:var(--text);
+  line-height:1.6;transition:all 0.25s ease;
+}
+.template-item:hover{
+  border-color:rgba(255,255,255,0.08);background:var(--bg3);
+}
+.template-marker{
+  flex-shrink:0;width:6px;height:6px;border-radius:50%;
+  background:var(--accent);margin-top:0.55rem;opacity:0.7;
+}
+
+/* ===== GATE CHECK ===== */
+.gate-check{
+  border:1px dashed rgba(255,255,255,0.12);border-radius:12px;
+  padding:1.2rem 1.5rem;display:flex;align-items:center;gap:1rem;
+  margin-top:1rem;
+}
+.gate-icon{
+  flex-shrink:0;width:28px;height:28px;border-radius:50%;
+  border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;
+  color:var(--accent);font-size:0.8rem;font-weight:700;
+}
+.gate-text{font-size:0.85rem;color:var(--text2);line-height:1.6}
+
+/* ===== QUICK REF FOOTER ===== */
+.quick-ref{
+  max-width:900px;margin:0 auto;padding:4rem 1.5rem 6rem;
+}
+.quick-ref-card{
+  background:var(--bg2);border:1px solid rgba(255,255,255,0.06);
+  border-radius:16px;padding:2rem;
+}
+.quick-ref h2{
+  font-family:var(--font-display);font-size:1.5rem;font-weight:400;
+  margin-bottom:1.5rem;
+}
+.ref-row{
+  display:flex;align-items:center;gap:1rem;
+  padding:0.75rem 0;border-top:1px solid rgba(255,255,255,0.04);
+}
+.ref-dot{
+  flex-shrink:0;width:10px;height:10px;border-radius:50%;
+}
+.ref-phase{
+  font-family:var(--font-mono);font-size:0.7rem;color:var(--text3);
+  min-width:24px;
+}
+.ref-text{font-size:0.9rem;color:var(--text2)}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes float{
+  0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}
+}
+.fade-in{opacity:0;transform:translateY(24px);transition:all 0.7s var(--ease)}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:600px){
+  .phase-section{padding:4rem 1rem 3rem}
+  .principles-grid{grid-template-columns:1fr}
+  .phase-tab{font-size:0.65rem;padding:0.75rem 0.3rem}
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-badge">Personal Decision Framework</div>
+  <h1>Decision Principles<br><em>Playbook</em></h1>
+  <p class="hero-sub">รวบรวมจาก Atomic Notes — จัดเป็น 4 Phases ของกระบวนการตัดสินใจ พร้อม Thought Templates ที่ช่วย shape ความคิด</p>
+  <div class="hero-master">"ฉันไม่ได้ตัดสินใจเพื่อชนะครั้งนี้ แต่เพื่อไม่แพ้ซ้ำในระยะยาว"</div>
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<!-- STICKY NAV -->
+<nav class="phase-nav" id="phaseNav">
+  <div class="phase-nav-inner">
+    <div class="phase-tab" data-target="phase1" style="--accent:var(--teal)">Phase 1 — เข้าใจปัญหา</div>
+    <div class="phase-tab" data-target="phase2" style="--accent:var(--blue)">Phase 2 — คิดวิธีการ</div>
+    <div class="phase-tab" data-target="phase3" style="--accent:var(--coral)">Phase 3 — ตัดสินใจ</div>
+    <div class="phase-tab" data-target="phase4" style="--accent:var(--purple)">Phase 4 — บริหารหลัง</div>
+  </div>
+</nav>
+
+<!-- PHASE 1 -->
+<section class="phase-section fade-in" id="phase1"
+  style="--accent:var(--teal);--accent-dim:var(--teal-dim);--accent-bg:var(--teal-bg)">
+  <div class="phase-header">
+    <div class="phase-number" style="color:var(--teal)">Phase 01</div>
+    <h2 class="phase-title">ทำความเข้าใจปัญหา</h2>
+    <p class="phase-subtitle">Understand the problem</p>
+    <div class="phase-when">
+      <strong>ใช้เมื่อ:</strong> เจอปัญหาใหม่ / รู้สึกอึดอัดแต่บอกไม่ได้ว่าปัญหาคืออะไร / คนรอบข้างเร่งให้ลงมือ
+    </div>
+  </div>
+
+  <div class="principles-grid">
+    <div class="principle-card" onclick="toggleCard(this)">
+      <div class="card-name">Clarity-before-Action</div>
+      <div class="card-tagline">ตั้งชื่อปัญหาก่อนลงมือ</div>
+      <svg class="card-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+      <div class="card-detail">
+        <div class="detail-section">
+          <div class="detail-label">หลักการ</div>
+          <div class="detail-text">
+            <p>การลงมือที่ถูก ต้องเกิดหลังการตั้งชื่อปัญหาที่ถูก — ถ้าพูดปัญหาไม่ได้ใน 1 ประโยค แปลว่ายังไม่เข้าใจมันพอที่จะลงมือ</p>
+            <p>ถ้าชื่อปัญหายังเปลี่ยนไปมา แสดงว่ายังไม่ถึงเวลา โมเดลนี้เป็นเหมือน "กันไฟติดผิดเวลา" — ป้องกันไม่ให้เราเสียทรัพยากรไปกับปัญหาที่ยังนิยามไม่ชัด</p>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">ใช้เมื่อ</div>
+          <div class="detail-text">ปัญหาซับซ้อน, คนรอบข้างเร่ง, เริ่มรู้สึกอึดอัด</div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">ตัวอย่างจริง</div>
+          <div class="detail-text">กรณี Dnapz Sleep Lab — ใช้หลักนี้ตัดสินใจ pause POC เพราะยังไม่ได้ชัด positioning ก่อน ถ้ารีบทำ POC จะ lock-in ผิด layer</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="principle-card" onclick="toggleCard(this)">
+      <div class="card-name">First Principle Thinking</div>
+      <div class="card-tagline">แยก fact กับ assumption</div>
+      <svg class="card-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+      <div class="card-detail">
+        <div class="detail-section">
+          <div class="detail-label">หลักการ</div>
+          <div class="detail-text">
+            <p>ย่อยปัญหาลงจนเหลือแค่ความจริงพื้นฐานที่สุด (Fundamental Truths) แล้วสร้างคำตอบขึ้นมาใหม่จากจุดนั้น แทนที่จะทำตามวิธีเดิมหรือเลียนแบบคนอื่น</p>
+            <p>แยกให้ออกว่าอะไรคือ "ความจริงที่เปลี่ยนไม่ได้" กับ "สมมติฐานที่ยังไม่ถูกพิสูจน์" — ถ้าเราเปลี่ยนความจริงพื้นฐานได้ สิ่งอื่นจะเปลี่ยนตาม</p>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">วิธีค้นหา First Principle</div>
+          <div class="detail-text">
+            <p>ใช้ Socratic Questioning — 1) ฉันคิดอะไร? คิดแบบนี้เพราะอะไร? 2) ฉันรู้ได้ยังไงว่าจริง? ถ้าคิดกลับด้านล่ะ? 3) มีหลักฐานอะไร? 4) คนอื่นจะคิดยังไง? 5) ถ้าคิดผิดจะเกิดอะไร? 6) กลับไปตั้งคำถามแรกใหม่</p>
+            <p>หรือใช้ Five Whys — ถาม "ทำไม" ซ้ำ 5 รอบจนเจอ root cause</p>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">สิ่งสำคัญ</div>
+          <div class="detail-text">First Principle เป็น dynamic — เปลี่ยนตามความเข้าใจที่เพิ่มขึ้น เหมือนการค้นพบทางวิทยาศาสตร์ใหม่ที่มาหักล้าง truth เดิม</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="templates-section">
+    <div class="templates-title">Thought templates</div>
+    <div class="template-item"><span class="template-marker"></span>ถ้าฉันพูดปัญหานี้ไม่ได้ใน 1 ประโยค → ฉันยังไม่เข้าใจมันพอที่จะลงมือ</div>
+    <div class="template-item"><span class="template-marker"></span>สิ่งที่ฉันคิดว่าเป็นปัญหาคือ ______ แต่คิดแบบนี้เพราะอะไร? มี evidence อะไร? ถ้าคิดกลับด้านล่ะ?</div>
+    <div class="template-item"><span class="template-marker"></span>อะไรคือ First Principle ที่เปลี่ยนไม่ได้? อะไรคือสมมติฐานที่ฉันแค่คิดว่าจริง?</div>
+    <div class="template-item"><span class="template-marker"></span>ถ้าฉันเข้าใจผิด ผลที่ตามมาคืออะไร?</div>
+  </div>
+
+  <div class="gate-check">
+    <div class="gate-icon">✓</div>
+    <div class="gate-text"><strong>Gate:</strong> เขียนปัญหาได้ใน 1 ประโยค + แยก fact กับ assumption ออกจากกันได้ → ไป Phase 2</div>
+  </div>
+</section>
+
+<!-- PHASE 2 -->
+<section class="phase-section fade-in" id="phase2"
+  style="--accent:var(--blue);--accent-dim:var(--blue-dim);--accent-bg:var(--blue-bg)">
+  <div class="phase-header">
+    <div class="phase-number" style="color:var(--blue)">Phase 02</div>
+    <h2 class="phase-title">คิดวิธีการแก้ปัญหา</h2>
+    <p class="phase-subtitle">Generate &amp; stress-test solutions</p>
+    <div class="phase-when">
+      <strong>ใช้เมื่อ:</strong> เข้าใจปัญหาชัดแล้วและเริ่มคิดว่าจะทำอะไร / เห็นทางเลือกแค่ 2 ทาง (binary trap) / ต้องเปรียบเทียบหลายวิธี
+    </div>
+  </div>
+
+  <div class="principles-grid">
+    <div class="principle-card" onclick="toggleCard(this)">
+      <div class="card-name">3+ Principle</div>
+      <div class="card-tagline">หาทางเลือกอย่างน้อย 3 ทาง</div>
+      <svg class="card-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+      <div class="card-detail">
+        <div class="detail-section">
+          <div class="detail-label">หลักการ</div>
+          <div class="detail-text">
+            <p>บังคับตัวเองให้หาทางเลือกอย่างน้อย 3 ทาง — ถ้ามีแค่ 2 ทาง ให้หาทางที่ 3 ให้ได้</p>
+            <p>บางที option A และ B อาจไม่ต้องมองเป็น 2 ทางที่ต่างกัน — ลองรวมกัน A+B ก็อาจกลายเป็น solution ใหม่ที่ดีกว่าทั้งสองทาง</p>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">ทำไมต้อง 3+</div>
+          <div class="detail-text">เมื่อเรามีแค่ 2 ทางเลือก สมองจะเข้าสู่ "binary trap" — คิดแค่ว่าจะเลือก A หรือ B ทำให้มองไม่เห็นทางที่สร้างสรรค์กว่า การบังคับให้หาทางที่ 3 เปิดพื้นที่ให้ความคิดใหม่เข้ามา</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="principle-card" onclick="toggleCard(this)">
+      <div class="card-name">Second-level Thinking</div>
+      <div class="card-tagline">ถาม "แล้วต่อจากนั้นล่ะ?"</div>
+      <svg class="card-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+      <div class="card-detail">
+        <div class="detail-section">
+          <div class="detail-label">หลักการ</div>
+          <div class="detail-text">
+            <p>ถามตัวเอง "And then what?" — ทุกครั้งที่คิดถึงผลลัพธ์ ให้คิดต่อไปอีก 1-2 ลำดับ</p>
+            <p>If expected/ideal outcome happens → then what will happen next?</p>
+            <p>If unexpected/bad/worst outcome happens → then what will happen next?</p>
+            <p>คนส่วนใหญ่คิดแค่ลำดับแรก (first-order) — เช่น "ถ้าลดราคาจะขายได้มากขึ้น" แต่ second-level thinking คือ "ถ้าลดราคา → ขายมากขึ้น → แต่ margin ลด → ต้องขายเพิ่มอีก 3 เท่าเพื่อชดเชย → ทีมไหวไหม?"</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="principle-card" onclick="toggleCard(this)">
+      <div class="card-name">Bad Outcome Principle</div>
+      <div class="card-tagline">เตรียมรับ worst case</div>
+      <svg class="card-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+      <div class="card-detail">
+        <div class="detail-section">
+          <div class="detail-label">หลักการ</div>
+          <div class="detail-text">
+            <p>อย่าแค่จินตนาการอนาคตที่สวยงาม — ต้องจินตนาการสิ่งที่อาจพัง แล้วเตรียมแผนรับมือ</p>
+            <p>What if ideal outcome happens → I will ______</p>
+            <p>What if bad/worst outcome happens → I will ______</p>
+            <p>การเตรียมรับ worst case ไม่ใช่ pessimism แต่เป็น realism ที่ทำให้เราตัดสินใจได้ด้วยตาที่เปิดทั้งสองข้าง</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="templates-section">
+    <div class="templates-title">Thought templates</div>
+    <div class="template-item"><span class="template-marker"></span>ฉันมีทางเลือก A กับ B แล้ว — ทางเลือกที่ 3 คืออะไร? แล้ว A+B รวมกันได้ไหม?</div>
+    <div class="template-item"><span class="template-marker"></span>ถ้าเลือกทางนี้แล้วมันได้ผล → แล้วต่อจากนั้นจะเกิดอะไรขึ้น? (And then what?)</div>
+    <div class="template-item"><span class="template-marker"></span>ถ้าเลือกทางนี้แล้วมันพัง → worst case คืออะไร? ฉันจะรับมือยังไง?</div>
+    <div class="template-item"><span class="template-marker"></span>ฉันไม่ได้แค่มองว่าอนาคตจะสวยยังไง แต่ฉันเตรียมตัวสำหรับสิ่งที่อาจพังด้วย</div>
+  </div>
+
+  <div class="gate-check">
+    <div class="gate-icon">✓</div>
+    <div class="gate-text"><strong>Gate:</strong> มีทางเลือกอย่างน้อย 3 ทาง แต่ละทางผ่านการ stress-test ทั้ง best case และ worst case → ไป Phase 3</div>
+  </div>
+</section>
+
+<!-- PHASE 3 -->
+<section class="phase-section fade-in" id="phase3"
+  style="--accent:var(--coral);--accent-dim:var(--coral-dim);--accent-bg:var(--coral-bg)">
+  <div class="phase-header">
+    <div class="phase-number" style="color:var(--coral)">Phase 03</div>
+    <h2 class="phase-title">ตัดสินใจเลือก</h2>
+    <p class="phase-subtitle">Decide &amp; commit</p>
+    <div class="phase-when">
+      <strong>ใช้เมื่อ:</strong> มีทางเลือกพร้อมแล้วและต้องฟันธง / bet มีขนาดใหญ่ (เงิน เวลา ชื่อเสียง) / ลังเลระหว่างหลายทางที่ดูดีพอๆ กัน
+    </div>
+  </div>
+
+  <div class="principles-grid">
+    <div class="principle-card" onclick="toggleCard(this)">
+      <div class="card-name">3-Lens Principle</div>
+      <div class="card-tagline">Quick check — 3 คำถามก่อน commit</div>
+      <svg class="card-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+      <div class="card-detail">
+        <div class="detail-section">
+          <div class="detail-label">หลักการ</div>
+          <div class="detail-text">
+            <p>มองทุกการตัดสินใจผ่าน 3 เลนส์ ก่อน commit:</p>
+            <p><strong>1. Compared with what?</strong> — เทียบกับทางเลือกอื่น ทางนี้ดีกว่าตรงไหน?</p>
+            <p><strong>2. And then what?</strong> — ผลลัพธ์ลำดับที่สองคืออะไร?</p>
+            <p><strong>3. At the expense of what?</strong> — กำลังแลกอะไรไป? โอกาสอะไรที่ต้องทิ้ง? (opportunity cost)</p>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">เมื่อไหร่ถึงพอ</div>
+          <div class="detail-text">ใช้เป็น quick check สำหรับการตัดสินใจขนาดเล็ก-กลาง ถ้าตอบ 3 ข้อได้ชัด ก็ commit ได้เลย ถ้า bet ใหญ่ ให้ไปใช้ Thinking in Bets เพิ่ม</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="principle-card" onclick="toggleCard(this)">
+      <div class="card-name">Asymmetric Decision</div>
+      <div class="card-tagline">downside จำกัด, upside เปิด</div>
+      <svg class="card-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+      <div class="card-detail">
+        <div class="detail-section">
+          <div class="detail-label">หลักการ</div>
+          <div class="detail-text">
+            <p>เลือกการตัดสินใจที่ downside จำกัด แต่ upside เปิด — นี่คือโมเดลที่ทำให้ "กล้าฟันธงโดยไม่ reckless"</p>
+            <p>ตอบ 3 คำถาม: ถ้าผิด เสียอะไร? ถ้าถูก ได้อะไร? ถ้ารอ เสียอะไร?</p>
+            <p>ถ้า: ผิด = เจ็บเล็ก + ถูก = ได้ leverage → ควรเลือก</p>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">ประเด็นสำคัญ</div>
+          <div class="detail-text">อย่าลืมคำถามที่ 3 "ถ้ารอ เสียอะไร?" — บางทีการไม่ตัดสินใจก็คือการตัดสินใจแบบหนึ่ง และมันมีต้นทุนเสมอ</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="principle-card" onclick="toggleCard(this)">
+      <div class="card-name">Thinking in Bets</div>
+      <div class="card-tagline">Deep check — 15 ข้อ สำหรับ big bets</div>
+      <svg class="card-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+      <div class="card-detail">
+        <div class="detail-section">
+          <div class="detail-label">หลักการ</div>
+          <div class="detail-text">
+            <p>สำหรับ bet ขนาดใหญ่ที่เกี่ยวกับเงิน เวลา ชื่อเสียง หรือโอกาสชีวิต — ใช้ framework 15 ข้อ 5 phases:</p>
+            <p><strong>Define the Bet:</strong> เดิมพันอะไร? ความสำเร็จหน้าตาเป็นยังไง? deadline คือเมื่อไหร่?</p>
+            <p><strong>Probability:</strong> โอกาสสำเร็จกี่ %? Top 3 เหตุผลที่จะพัง? อะไรคือ lever ที่เพิ่ม/ลด probability?</p>
+            <p><strong>EV Comparison:</strong> ชนะ = เปลี่ยนเกมไหม? แพ้ = ยังอยู่ในเกมไหม? มีทางเลือกที่ดีกว่าไหม?</p>
+            <p><strong>Discipline:</strong> Decision gate อยู่ตรงไหน? Kill criteria คืออะไร? กำลังหวัง หรือมี evidence?</p>
+            <p><strong>Self-check:</strong> ถ้าผลแย่ ยังเคารพตัวเองไหม? เริ่มใหม่วันนี้ยังเลือกเดิมไหม? ทำซ้ำ 10 ครั้งยังเลือกไหม?</p>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Quick score</div>
+          <div class="detail-text">ตอบ "ชัด" ≥ 12/15 ข้อ → Good bet | 9-11 → ต้อง tighten | &lt;9 → อย่าเพิ่งลง</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="templates-section">
+    <div class="templates-title">Thought templates</div>
+    <div class="template-item"><span class="template-marker"></span>Compared with what? — เทียบกับทางเลือกอื่น ทางนี้ดีกว่าตรงไหน?</div>
+    <div class="template-item"><span class="template-marker"></span>And then what? — ผลลัพธ์ลำดับที่สองคืออะไร?</div>
+    <div class="template-item"><span class="template-marker"></span>At the expense of what? — กำลังแลกอะไรไป?</div>
+    <div class="template-item"><span class="template-marker"></span>ถ้าผิด = เจ็บเล็ก? ถ้าถูก = ได้ leverage? → ฟันธงได้</div>
+    <div class="template-item"><span class="template-marker"></span>เดิมพันอะไร? วัดยังไง? ชนะ = เปลี่ยนเกม? แพ้ = ยังอยู่?</div>
+  </div>
+
+  <div class="gate-check">
+    <div class="gate-icon">✓</div>
+    <div class="gate-text"><strong>Gate:</strong> 3-Lens ครบ + Asymmetric check ผ่าน หรือ Thinking in Bets score ≥ 12/15 → ไป Phase 4</div>
+  </div>
+</section>
+
+<!-- PHASE 4 -->
+<section class="phase-section fade-in" id="phase4"
+  style="--accent:var(--purple);--accent-dim:var(--purple-dim);--accent-bg:var(--purple-bg)">
+  <div class="phase-header">
+    <div class="phase-number" style="color:var(--purple)">Phase 04</div>
+    <h2 class="phase-title">บริหารหลังตัดสินใจ</h2>
+    <p class="phase-subtitle">Manage, monitor &amp; exit</p>
+    <div class="phase-when">
+      <strong>ใช้เมื่อ:</strong> หลังตัดสินใจแล้วและกำลังรอผล / เริ่มสงสัยว่าควรไปต่อหรือหยุด / ผลลัพธ์ไม่เป็นไปตามคาด
+    </div>
+  </div>
+
+  <div class="principles-grid">
+    <div class="principle-card" onclick="toggleCard(this)">
+      <div class="card-name">Conditional Patience</div>
+      <div class="card-tagline">รู้ว่ารออะไร รอถึงเมื่อไหร่</div>
+      <svg class="card-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+      <div class="card-detail">
+        <div class="detail-section">
+          <div class="detail-label">หลักการ</div>
+          <div class="detail-text">
+            <p>การรอที่ดี ต้องรู้ว่ารออะไร และรอถึงเมื่อไหร่ — ถ้าไม่มี signal ที่ชัด การรอคือการหนี ไม่ใช่ patience</p>
+            <p>ระบุ signal ที่จะทำให้ "ลงมือ" / ระบุ signal ที่จะทำให้ "เปลี่ยนใจ" / ถ้าไม่มี signal → กำลังหนีปัญหา</p>
+            <p>โมเดลนี้เปลี่ยน "ความช้า" ให้เป็น "ความแม่น"</p>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">ใช้เมื่อ</div>
+          <div class="detail-text">ยังไม่มั่นใจ แต่ไม่อยากหนีปัญหา — ต้องการ framework ที่ทำให้การรอมี structure</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="principle-card" onclick="toggleCard(this)">
+      <div class="card-name">Kill Criteria &amp; Decision Gate</div>
+      <div class="card-tagline">ไม่เห็น X ภายใน Y → หยุด</div>
+      <svg class="card-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+      <div class="card-detail">
+        <div class="detail-section">
+          <div class="detail-label">Kill Criteria</div>
+          <div class="detail-text">
+            <p>คือ "เส้นตาย" ที่ตั้งไว้ล่วงหน้า — เงื่อนไขที่บอกว่า "ถ้าไม่เห็น X ภายในเวลา Y → หยุดทันที ไม่ต่อรอง"</p>
+            <p>ต้องตั้งไว้ก่อนเริ่มลงมือ เพราะถ้ารอจนอยู่กลางสถานการณ์แล้วค่อยคิด เราจะ rationalize ตัวเองให้ไปต่อเสมอ</p>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Decision Gate</div>
+          <div class="detail-text">
+            <p>คือ "จุดนัดรีวิว" ที่กำหนดไว้ล่วงหน้า — ไม่ใช่การหยุดทันที แต่เป็นจุดที่บังคับตัวเองให้ "re-decide"</p>
+            <p>หยุดแล้วถามว่า "ต้องเห็นอะไรถึงจะไปต่อ?" ถ้าตอบไม่ได้ → ถึงเวลาเปลี่ยน</p>
+            <p>Good bet ต้องมีทางหนี — ถ้าตอนเริ่มไม่ได้วางทางออกไว้ แปลว่ายังไม่พร้อมจะเริ่ม</p>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">ตัวอย่างจริง</div>
+          <div class="detail-text">กรณี Dnapz Sleep Lab — ใช้ kill criteria และ decision gate ในการตัดสินใจ pause แล้ว reset strategy</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="principle-card" onclick="toggleCard(this)">
+      <div class="card-name">Self-Check</div>
+      <div class="card-tagline">ตัด sunk cost bias</div>
+      <svg class="card-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+      <div class="card-detail">
+        <div class="detail-section">
+          <div class="detail-label">หลักการ</div>
+          <div class="detail-text">
+            <p>ชุดคำถามที่ออกแบบมาเพื่อตัด bias โดยเฉพาะ sunk cost — ถามตัวเองเป็นระยะ:</p>
+            <p><strong>ฉันกำลังหวัง หรือมี evidence?</strong> — สิ่งที่เชื่อมี signal รองรับไหม? หรือเป็น narrative ที่ฟังเพราะ?</p>
+            <p><strong>ถ้าผลออกมาแย่ ฉันยังเคารพการตัดสินใจตัวเองไหม?</strong> — ถ้าตอบว่า "คิดถูกแล้ว แต่โลกสุ่ม" ได้ แสดงว่า process ดี</p>
+            <p><strong>ถ้าเริ่มใหม่วันนี้ ฉันยังเลือกแบบเดิมไหม?</strong> — ตัด sunk cost ออกจากสมการ</p>
+            <p><strong>ถ้าทำซ้ำ 10 ครั้ง ฉันยังเลือก bet นี้ไหม?</strong> — ultimate question</p>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">สัญญาณว่าต้องถอย</div>
+          <div class="detail-text">ตอบว่า "ไม่" ในคำถาม self-check / กำลัง rationalize มากกว่า evaluate / ไม่มี signal ที่ตั้งไว้ภายใน deadline</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="templates-section">
+    <div class="templates-title">Thought templates</div>
+    <div class="template-item"><span class="template-marker"></span>ฉันกำลังรออะไร? signal อะไรจะทำให้ลงมือ? signal อะไรจะทำให้เปลี่ยนใจ?</div>
+    <div class="template-item"><span class="template-marker"></span>ถ้าไม่มี signal → การรอนี้คือการหนี ไม่ใช่ patience</div>
+    <div class="template-item"><span class="template-marker"></span>ถ้าไม่เห็น ______ ภายใน ______ → หยุด ไม่ต่อรอง</div>
+    <div class="template-item"><span class="template-marker"></span>กำลังหวัง หรือมี evidence? เริ่มใหม่วันนี้ ยังเลือกเดิม? ทำซ้ำ 10 ครั้ง ยังเลือก?</div>
+  </div>
+
+  <div class="gate-check">
+    <div class="gate-icon">✓</div>
+    <div class="gate-text"><strong>Gate:</strong> มี signal ที่ชัด + kill criteria ตั้งไว้ + self-check ผ่าน → พร้อมเดินหน้า หรือ ถอยอย่างมี dignity</div>
+  </div>
+</section>
+
+<!-- QUICK REFERENCE -->
+<section class="quick-ref fade-in">
+  <div class="quick-ref-card">
+    <h2>Quick reference — one-liner ต่อ phase</h2>
+    <div class="ref-row">
+      <div class="ref-dot" style="background:var(--teal)"></div>
+      <div class="ref-phase">P1</div>
+      <div class="ref-text">พูดปัญหาไม่ได้ใน 1 ประโยค → ห้ามลงมือ</div>
+    </div>
+    <div class="ref-row">
+      <div class="ref-dot" style="background:var(--blue)"></div>
+      <div class="ref-phase">P2</div>
+      <div class="ref-text">มีแค่ 2 ทาง → ยังคิดไม่พอ หาทางที่ 3</div>
+    </div>
+    <div class="ref-row">
+      <div class="ref-dot" style="background:var(--coral)"></div>
+      <div class="ref-phase">P3</div>
+      <div class="ref-text">ผิดเจ็บเล็ก ถูกได้ leverage → ฟันธง</div>
+    </div>
+    <div class="ref-row">
+      <div class="ref-dot" style="background:var(--purple)"></div>
+      <div class="ref-phase">P4</div>
+      <div class="ref-text">ไม่มี signal → การรอคือการหนี</div>
+    </div>
+  </div>
+</section>
+
+<footer style="text-align:center;padding:2rem;color:var(--text3);font-size:0.75rem;font-family:var(--font-mono)">
+  Decision Principles Playbook — Synthesized from Atomic Notes
+</footer>
+
+<script>
+function toggleCard(el){
+  const wasExpanded=el.classList.contains('expanded');
+  el.closest('.principles-grid').querySelectorAll('.principle-card').forEach(c=>c.classList.remove('expanded'));
+  if(!wasExpanded)el.classList.add('expanded');
+}
+
+// Scroll-based fade-in
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}})
+},{threshold:0.08});
+document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
+
+// Phase nav active state
+const sections=document.querySelectorAll('.phase-section');
+const tabs=document.querySelectorAll('.phase-tab');
+tabs.forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.getElementById(tab.dataset.target).scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+const navObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      tabs.forEach(t=>t.classList.remove('active'));
+      const tab=document.querySelector(`[data-target="${e.target.id}"]`);
+      if(tab)tab.classList.add('active');
+    }
+  });
+},{rootMargin:'-40% 0px -55% 0px'});
+sections.forEach(s=>navObs.observe(s));
+</script>
+</body>
+</html>
